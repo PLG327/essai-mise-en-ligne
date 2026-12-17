@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>Essai lot B</title>
+<link rel="stylesheet" href="static/style.css"></head>
+<body>
+<header><b>Essai lot B</b> <span>données inventées seulement</span></header>
+<nav aria-label="Essais">
+<a href="#planning">Planning</a><a href="#boite">Boîte</a><a href="#retour">Retour</a><a href="#photos">Photos</a><a href="#controles">Contrôles</a>
+</nav>
+<main>
+<section id="planning">
+<h1>Importer un planning</h1>
+<div id="p-choix"><label class="btn">Choisir ou prendre la photo<input type="file" accept="image/*" id="p-photo" class="cache"></label>
+<p class="aide">Cadrez ensuite le titre et le tableau. Plus le cadre est petit, plus la lecture est rapide.</p></div>
+<div id="p-cadre" hidden><canvas id="p-toile"></canvas>
+<div class="rang"><button id="p-annuler" class="second">Annuler</button><button id="p-lire">Lire</button></div></div>
+<p id="p-etat" role="status"></p>
+<div id="p-verif" hidden><h2>Vérifiez les passages</h2><div id="p-alertes"></div>
+<details open><summary>Voir la photo</summary><img id="p-image" alt="Planning photographié"></details>
+<div id="p-liste"></div>
+<button id="p-ajout" class="second">Ajouter un passage</button>
+<label class="coche" id="p-vu-l"><input type="checkbox" id="p-vu"> J'ai comparé les passages signalés avec la photo</label>
+<div class="rang"><button id="p-jeter" class="second">Abandonner</button><button id="p-valider">Valider</button></div></div>
+</section>
+
+<section id="boite">
+<h1>Ajouter un médicament</h1>
+<label for="b-texte" class="aide">Scannez la boîte, tapez les 13 chiffres imprimés à côté du carré de points, ou écrivez le nom.</label>
+<input id="b-texte" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+<div class="rang"><button id="b-scan">Scanner la boîte</button><button id="b-ok" class="second">Chercher</button></div>
+<div id="b-video" hidden><video id="b-flux" playsinline muted></video><button id="b-stop" class="second">Arrêter</button></div>
+<div id="b-rep" role="status"></div>
+<details><summary>Mesures de l'essai</summary><p id="b-mesures">0 boîte</p>
+<p class="aide">Seuls le nombre et la durée sont comptés, jamais les noms.</p>
+<button id="b-manque" class="second">Noter une boîte non lue</button></details>
+<p class="source" id="b-source"></p>
+</section>
+
+<section id="retour">
+<h1>Mon retour</h1>
+<p id="r-phrase" class="phrase"></p>
+<label for="r-texte" class="aide">Touchez le champ, puis le micro <svg class="micro" role="img" aria-label="micro" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="7.8" y="1.2" width="8.4" height="16" rx="4.2"/><path d="M4 12.4a8 8 0 0 0 16 0M12 20.4v2.2M8.3 22.8h7.4"/></svg> de votre clavier.</label>
+<textarea id="r-texte" rows="5"></textarea>
+<p id="r-temps" role="status">Le temps part quand vous touchez le champ.</p>
+<div id="r-lieu" class="rang"><label class="coche"><input type="radio" name="lieu" value="Calme" checked> Calme</label><label class="coche"><input type="radio" name="lieu" value="Télévision"> Télévision</label></div>
+<div class="rang"><button id="r-juste">Sens juste sans correction</button><button id="r-corrige" class="second">J'ai dû corriger</button></div>
+<div id="r-res"></div>
+</section>
+
+<section id="photos">
+<h1>Photos allégées</h1>
+<label class="btn">Choisir 5 photos<input type="file" accept="image/*" multiple id="f-photos" class="cache"></label>
+<p class="aide">Les photos restent sur le téléphone pendant cet essai.</p>
+<div id="f-res"></div>
+</section>
+
+<section id="controles">
+<h1>Contrôles</h1>
+<h2>B1 et B2. Série de plannings</h2>
+<p class="aide">Choisissez les photos planning_01 à planning_10 sans changer leur nom. Le résultat est comparé à la réponse attendue.</p>
+<label class="btn">Choisir les plannings<input type="file" accept="image/*" multiple id="c-serie" class="cache"></label>
+<div id="c-b2"></div>
+<h2>B3. Effacement</h2>
+<label class="coche"><input type="checkbox" id="c-panne"> Couper le service pendant la lecture (cas « erreur »)</label>
+<label class="btn">Envoyer la photo TRACE-B3<input type="file" accept="image/*" id="c-trace" class="cache"></label>
+<button id="c-chercher" class="second" disabled>Chercher les traces</button><div id="c-b3"></div>
+<h2>B5. Liste officielle</h2><div id="c-liste"></div>
+<div class="rang"><button id="c-maj" class="second">Vérifier maintenant</button><button id="c-tronque" class="second">Essai du fichier tronqué</button></div>
+<h2>Fin de séance</h2>
+<button id="c-vider" class="second">Effacer les passages de l'essai</button>
+<button id="c-bilan">Copier le bilan</button><textarea id="c-texte" rows="8" readonly hidden aria-label="Bilan"></textarea>
+</section>
+</main>
+<script src="static/zxing.js"></script><script src="static/app.js"></script>
+</body></html>
