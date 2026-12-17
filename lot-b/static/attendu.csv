@@ -1,0 +1,70 @@
+﻿Photo;Date;Début;Fin;Intervenant;Prestation
+planning_01.jpg;04/01/2027;11:30;12:30;Gwenaëlle;Ménage
+planning_01.jpg;04/01/2027;18:45;19:30;Yanis;Courses
+planning_01.jpg;05/01/2027;08:30;09:30;Maëlle;Toilette
+planning_01.jpg;06/01/2027;16:30;18:00;Noé;Ménage
+planning_01.jpg;06/01/2027;18:45;19:30;Titouan;Ménage
+planning_01.jpg;07/01/2027;09:15;10:45;Maëlle;Toilette
+planning_01.jpg;07/01/2027;14:00;16:00;Inès;Toilette
+planning_01.jpg;08/01/2027;11:30;12:30;Titouan;Aide au repas
+planning_02.jpg;11/01/2027;08:30;09:30;Élodie;Courses
+planning_02.jpg;11/01/2027;14:00;16:00;Yanis;Sortie
+planning_02.jpg;12/01/2027;08:30;09:30;Noé;Ménage
+planning_02.jpg;14/01/2027;08:30;09:30;Élodie;Ménage
+planning_02.jpg;16/01/2027;08:30;09:30;Titouan;Toilette
+planning_02.jpg;17/01/2027;08:30;09:30;Corentin;Aide au repas
+planning_03.jpg;18/01/2027;16:30;18:00;Anaïs;Courses
+planning_03.jpg;19/01/2027;11:30;12:30;Corentin;Ménage
+planning_03.jpg;20/01/2027;09:15;10:45;Gwenaëlle;Aide au repas
+planning_03.jpg;21/01/2027;11:30;12:30;Maëlle;Aide au repas
+planning_03.jpg;22/01/2027;08:30;09:30;Élodie;Ménage
+planning_03.jpg;23/01/2027;08:30;09:30;Inès;Ménage
+planning_03.jpg;23/01/2027;16:30;18:00;Corentin;Aide au repas
+planning_04.jpg;25/01/2027;08:30;09:30;Anaïs;Courses
+planning_04.jpg;25/01/2027;14:00;16:00;Yanis;Sortie
+planning_04.jpg;26/01/2027;14:00;16:00;Noé;Toilette
+planning_04.jpg;26/01/2027;16:30;18:00;Inès;Ménage
+planning_04.jpg;27/01/2027;16:30;18:00;Solène;Toilette
+planning_04.jpg;29/01/2027;18:45;19:30;Gwenaëlle;Ménage
+planning_04.jpg;31/01/2027;12:00;13:00;Solène;Ménage
+planning_05.jpg;01/02/2027;08:30;09:30;Titouan;Aide au repas
+planning_05.jpg;01/02/2027;12:00;13:00;Titouan;Toilette
+planning_05.jpg;02/02/2027;14:00;16:00;Corentin;Courses
+planning_05.jpg;03/02/2027;18:45;19:30;Corentin;Aide au repas
+planning_05.jpg;04/02/2027;12:00;13:00;Élodie;Toilette
+planning_05.jpg;04/02/2027;14:00;16:00;Titouan;Sortie
+planning_05.jpg;05/02/2027;08:30;09:30;Inès;Toilette
+planning_05.jpg;05/02/2027;12:00;13:00;Élodie;Ménage
+planning_05.jpg;06/02/2027;11:30;12:30;Anaïs;Aide au repas
+planning_06.jpg;08/02/2027;08:30;09:30;Anaïs;Toilette
+planning_06.jpg;08/02/2027;11:30;12:30;Titouan;Toilette
+planning_06.jpg;09/02/2027;11:30;12:30;Yanis;Toilette
+planning_06.jpg;10/02/2027;12:00;13:00;Gwenaëlle;Sortie
+planning_06.jpg;14/02/2027;14:00;16:00;Titouan;Toilette
+planning_07.jpg;15/02/2027;14:00;16:00;Yanis;Courses
+planning_07.jpg;15/02/2027;18:45;19:30;Titouan;Sortie
+planning_07.jpg;16/02/2027;08:30;09:30;Corentin;Toilette
+planning_07.jpg;16/02/2027;11:30;12:30;Maëlle;Sortie
+planning_07.jpg;17/02/2027;18:45;19:30;Gwenaëlle;Toilette
+planning_07.jpg;19/02/2027;08:30;09:30;Titouan;Aide au repas
+planning_08.jpg;22/02/2027;14:00;16:00;Inès;Aide au repas
+planning_08.jpg;24/02/2027;09:15;10:45;Maëlle;Sortie
+planning_08.jpg;24/02/2027;14:00;16:00;Solène;Sortie
+planning_08.jpg;27/02/2027;14:00;16:00;Corentin;Ménage
+planning_08.jpg;28/02/2027;11:30;12:30;Titouan;Courses
+planning_09.jpg;02/03/2027;08:30;09:30;Maëlle;Ménage
+planning_09.jpg;03/03/2027;11:30;12:30;Solène;Ménage
+planning_09.jpg;04/03/2027;14:00;16:00;Inès;Sortie
+planning_09.jpg;05/03/2027;12:00;13:00;Solène;Ménage
+planning_09.jpg;06/03/2027;08:30;09:30;Noé;Ménage
+planning_10.jpg;08/03/2027;09:15;10:45;Inès;Courses
+planning_10.jpg;08/03/2027;11:30;12:30;Anaïs;Toilette
+planning_10.jpg;09/03/2027;08:30;09:30;Noé;Sortie
+planning_10.jpg;10/03/2027;14:00;16:00;Anaïs;Toilette
+planning_10.jpg;10/03/2027;18:45;19:30;Titouan;Toilette
+planning_10.jpg;11/03/2027;14:00;16:00;Titouan;Ménage
+planning_10.jpg;12/03/2027;11:30;12:30;Noé;Aide au repas
+planning_10.jpg;12/03/2027;18:45;19:30;Anaïs;Toilette
+planning_10.jpg;13/03/2027;16:30;18:00;Yanis;Toilette
+planning_10.jpg;14/03/2027;11:30;12:30;Titouan;Sortie
+planning_10.jpg;14/03/2027;14:00;16:00;Titouan;Toilette

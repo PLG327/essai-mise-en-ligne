@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# Prepare la lecture des plannings pendant la mise en ligne : llama-server compile et modele telecharge.
+# Aucune cle. Tout est fige : version de llama.cpp par empreinte, modele par numero de version.
+set -euo pipefail
+if [ "${SANS_MODELE:-0}" = "1" ]; then echo "Lecture non installee (SANS_MODELE=1)"; exit 0; fi
+
+APP="$(pwd)"
+VERSION="0.3.38"   # llama-cpp-python, qui contient les sources de llama.cpp
+EMPREINTE="0570c9736b5e2a239b651da18687238eeba7fc2369dcdfd8cbb009dc1321e23f"
+REVISION="aad7299bcecfa778f460248233aa685d759f2008"
+SOURCE="${MODELE_SOURCE:-https://huggingface.co/noctrex/LightOnOCR-2-1B-GGUF/resolve/$REVISION}"
+TEXTE="${MODELE_TEXTE:-LightOnOCR-2-1B-Q8_0.gguf}"
+VISION="${MODELE_VISION:-mmproj-F16.gguf}"
+T="$(mktemp -d)"
+trap 'rm -rf "$T"' EXIT
+mkdir -p "$APP/modele/bin"
+
+echo "-----> llama.cpp : sources"
+python -m pip install --quiet --disable-pip-version-check --target "$T/outils" "cmake>=3.28,<5" "ninja>=1.11,<2"
+export PYTHONPATH="$T/outils"
+export PATH="$T/outils/bin:$PATH"
+URL="$(python - "$VERSION" <<'P'
+import json, sys, urllib.request
+d = json.load(urllib.request.urlopen("https://pypi.org/pypi/llama-cpp-python/%s/json" % sys.argv[1], timeout=60))
+print(next(u["url"] for u in d["urls"] if u["packagetype"] == "sdist"))
+P
+)"
+curl -fsSL --retry 3 -o "$T/s.tar.gz" "$URL"
+echo "$EMPREINTE  $T/s.tar.gz" | sha256sum -c - > /dev/null
+tar xzf "$T/s.tar.gz" -C "$T"
+
+echo "-----> llama.cpp : compilation (10 a 20 minutes)"
+cmake -S "$T/llama_cpp_python-$VERSION/vendor/llama.cpp" -B "$T/b" -G Ninja -DCMAKE_BUILD_TYPE=Release \
+  -DGGML_NATIVE=OFF -DGGML_BACKEND_DL=ON -DGGML_CPU_ALL_VARIANTS=ON -DBUILD_SHARED_LIBS=ON \
+  -DLLAMA_CURL=OFF -DLLAMA_OPENSSL=OFF -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=OFF -DLLAMA_BUILD_UI=OFF -DLLAMA_USE_PREBUILT_UI=OFF > "$T/cmake.txt" 2>&1 || { tail -30 "$T/cmake.txt"; exit 1; }
+cmake --build "$T/b" --target llama-server -j "${COMPILATION:-4}" > "$T/build.txt" 2>&1 || { tail -30 "$T/build.txt"; exit 1; }
+cp -P "$T"/b/bin/lib*.so* "$T/b/bin/llama-server" "$APP/modele/bin/"
+G="$(ldd "$T/b/bin/libggml-cpu-haswell.so" | awk '/libgomp/{print $3}')"
+if [ -n "$G" ]; then cp -L "$G" "$APP/modele/bin/"; fi
+
+echo "-----> Modele LightOnOCR-2-1B"
+for P in "$TEXTE:texte.gguf" "$VISION:vision.gguf"; do
+  curl -fsSL --retry 3 -o "$APP/modele/${P#*:}" "$SOURCE/${P%%:*}"
+  [ "$(head -c 4 "$APP/modele/${P#*:}")" = "GGUF" ] || { echo "Fichier du modele invalide"; exit 1; }
+done
+(cd "$APP/modele" && sha256sum texte.gguf vision.gguf)
+echo "-----> Lecture installee : $(du -sm "$APP/modele" | cut -f1) Mo"
