@@ -1,0 +1,1219 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Résumé emploi – démonstration</title>
+<meta name="robots" content="noindex">
+<!-- Aucun appel extérieur autorisé : la page est autonome -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:,">
+<style>
+/* Plan : colonne unique pensée pour le téléphone ; synthèse chiffrée en tête, puis réponses, éléments à vérifier, offres en fiches, qualité des alertes, état du workflow. */
+:root {
+  --fond: #eef1f5;
+  --carte: #ffffff;
+  --encre: #1c2733;
+  --discret: #5b6878;
+  --trait: #d8dfe8;
+  --accent: #0b2545;
+  --accent-clair: #e3eaf4;
+  --ok: #1b7a43;      --ok-fond: #e6f4ec;
+  --attention: #9a5800; --attention-fond: #fdf1e1;
+  --alerte: #b42318;  --alerte-fond: #fdeceb;
+  --lien: #0b5cad;
+  --titre: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --texte: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --fond: #11161d; --carte: #1a222c; --encre: #e6ebf1; --discret: #9aa7b6; --trait: #2c3846;
+    --accent: #9cc1ee; --accent-clair: #1f2d3d;
+    --ok: #6fd39b; --ok-fond: #15301f; --attention: #f2b766; --attention-fond: #33260f;
+    --alerte: #ff8a80; --alerte-fond: #3a1714; --lien: #8ab8f0;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --fond: #11161d; --carte: #1a222c; --encre: #e6ebf1; --discret: #9aa7b6; --trait: #2c3846;
+  --accent: #9cc1ee; --accent-clair: #1f2d3d;
+  --ok: #6fd39b; --ok-fond: #15301f; --attention: #f2b766; --attention-fond: #33260f;
+  --alerte: #ff8a80; --alerte-fond: #3a1714; --lien: #8ab8f0;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--fond); color: var(--encre); font: 15px/1.45 var(--texte); }
+main { max-width: 680px; margin: 0 auto; padding: 16px 16px 104px; display: grid; gap: 18px; }
+.vue { display: grid; gap: 18px; }
+.vue[hidden] { display: none; }
+h1, h2 { font-family: var(--titre); text-wrap: balance; margin: 0; }
+h1 { font-size: 24px; color: var(--accent); }
+h2 { font-size: 18px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
+h2 .nb { font-family: var(--texte); font-size: 13px; font-weight: 500; color: var(--discret); }
+a { color: var(--lien); }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--lien); outline-offset: 2px; }
+.entete { display: grid; gap: 4px; }
+.periode { color: var(--discret); font-size: 13px; }
+.bandeau { border-radius: 8px; padding: 10px 12px; font-size: 14px; }
+.bandeau.attention { background: var(--attention-fond); color: var(--attention); }
+.bandeau.alerte { background: var(--alerte-fond); color: var(--alerte); }
+.bandeau.info { background: var(--accent-clair); color: var(--encre); }
+.bandeau button { margin-top: 8px; }
+.tuiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.tuile { border-radius: 8px; padding: 10px 6px; text-align: center; background: var(--carte); border: 1px solid var(--trait); }
+.tuile b { display: block; font: 700 26px/1.1 var(--titre); font-variant-numeric: tabular-nums; }
+.tuile span { font-size: 12px; color: var(--discret); }
+.tuile.reponse b { color: var(--ok); } .tuile.verif b { color: var(--attention); } .tuile.offre b { color: var(--accent); }
+/* Offres fermées : signalement seul, aucun changement d'état */
+:root { --ferme: #5b2a86; --ferme-fond: #efe7f6; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --ferme: #d3b5f0; --ferme-fond: #2c2038; } }
+:root[data-theme="dark"] { --ferme: #d3b5f0; --ferme-fond: #2c2038; }
+.tuile.fermee b { color: var(--ferme); }
+.puce.fermee { background: var(--ferme-fond); color: var(--ferme); font-weight: 600; }
+.aide-section { font-size: 12.5px; color: var(--discret); margin-top: -6px; }
+/* Bouton CV : désactivé dans la démonstration */
+.demo { background: var(--attention-fond); color: var(--attention); border-radius: 8px; padding: 8px 12px; font-size: 13.5px; font-weight: 600; text-align: center; }
+.btn-lien { border: 0; background: transparent; color: var(--lien); padding: 0; min-height: 32px; font: inherit; text-decoration: underline; }
+.btn-lien:hover { background: transparent; }
+.ligne-cv { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding-top: 4px; }
+.btn-cv { min-height: 40px; padding: 0 14px; border-radius: 8px; background: var(--accent); color: var(--carte); text-decoration: none; display: inline-flex; align-items: center; gap: 8px; font: 600 14px var(--texte); }
+.btn-cv:hover { opacity: .9; background: var(--accent); }
+.ligne-cv .note { font-size: 12px; }
+/* Clôture proposée : offre fermée ou 30 jours sans nouvelle ; jamais automatique */
+.cloture { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; background: var(--attention-fond); border-radius: 6px; padding: 8px 10px; }
+.cloture span { flex: 1; min-width: 150px; font-size: 12.5px; color: var(--attention); }
+.cloture button { min-height: 40px; font-weight: 600; color: var(--attention); border-color: var(--attention); }
+.cloture button:disabled { opacity: .5; cursor: wait; }
+section { display: grid; gap: 8px; }
+.liste { display: grid; gap: 8px; }
+.fiche { background: var(--carte); border: 1px solid var(--trait); border-radius: 6px; padding: 10px 12px; display: grid; gap: 4px; }
+.fiche.reponse { border-left: 4px solid var(--ok); }
+.fiche.verif { border-left: 4px solid var(--attention); }
+.fiche .intitule { font-weight: 600; overflow-wrap: anywhere; }
+.fiche .intitule a { text-decoration: none; }
+.fiche .intitule a:hover { text-decoration: underline; }
+.fiche .ligne { font-size: 13.5px; overflow-wrap: anywhere; }
+.meta { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12.5px; color: var(--discret); }
+.puce { display: inline-block; font-size: 11.5px; padding: 1px 7px; border-radius: 10px; background: var(--accent-clair); color: var(--accent); font-weight: 500; }
+.commentaire { font-size: 13px; background: var(--fond); border-radius: 4px; padding: 6px 8px; }
+.commentaire.rien { color: var(--discret); }
+.vide { color: var(--discret); font-size: 14px; padding: 4px 2px; }
+.tableau { overflow-x: auto; background: var(--carte); border: 1px solid var(--trait); border-radius: 6px; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; font-variant-numeric: tabular-nums; }
+th, td { padding: 7px 6px; border-bottom: 1px solid var(--trait); text-align: center; white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; }
+th { font-weight: 600; color: var(--discret); font-size: 12px; white-space: normal; line-height: 1.2; vertical-align: bottom; }
+tr:last-child td { border-bottom: 0; }
+.note { font-size: 12px; color: var(--discret); }
+.pied { border-top: 1px solid var(--trait); padding-top: 12px; display: grid; gap: 6px; font-size: 13px; color: var(--discret); }
+.etat { display: flex; align-items: center; gap: 10px; color: var(--encre); }
+.etat .actualiser { margin-left: auto; font-size: 16px; line-height: 1; padding: 6px 10px; }
+.detail { display: grid; gap: 2px; font-size: 12.5px; }
+.detail .msg { color: var(--attention); }
+.etat svg { flex: none; }
+.etat .pastille { font-size: 12.5px; font-weight: 600; padding: 3px 10px; border-radius: 10px; }
+.pastille.ok { background: var(--ok-fond); color: var(--ok); }
+.pastille.reserve { background: var(--attention-fond); color: var(--attention); }
+.pastille.erreur { background: var(--alerte-fond); color: var(--alerte); }
+button { font: 500 13px var(--texte); color: var(--accent); background: var(--carte); border: 1px solid var(--trait); border-radius: 6px; padding: 6px 12px; cursor: pointer; }
+button:hover { background: var(--accent-clair); }
+.chargement { color: var(--discret); }
+.replie { background: var(--carte); border: 1px solid var(--trait); border-radius: 6px; }
+.replie summary { cursor: pointer; padding: 10px 12px; font: 600 15px var(--titre); display: flex; align-items: baseline; gap: 8px; }
+.replie summary .nb { font: 500 13px var(--texte); color: var(--discret); }
+.replie[open] summary { border-bottom: 1px solid var(--trait); }
+.replie .liste { padding: 10px; }
+.fiche.deja { opacity: .92; }
+/* Bandeau de navigation fixe en bas d'écran ; un bouton par fonction */
+.barre { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; background: var(--carte); border-top: 1px solid var(--trait); box-shadow: 0 -2px 8px rgba(11,37,69,.06); padding: 6px 12px calc(10px + env(safe-area-inset-bottom)); }
+.barre-int { max-width: 680px; margin: 0 auto; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
+.onglet { min-height: 52px; border: 0; border-radius: 10px; background: transparent; color: var(--discret); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font: 600 12.5px var(--texte); padding: 4px 0; }
+.onglet > span { white-space: nowrap; font-size: 11.5px; letter-spacing: -.01em; }
+.onglet.actif { background: var(--accent-clair); color: var(--accent); }
+.onglet .pastille-nb { display: inline-block; min-width: 20px; padding: 0 6px; margin-left: 4px; border-radius: 10px; background: var(--accent); color: var(--carte); font-size: 11.5px; line-height: 18px; }
+.onglet .pastille-nb:empty { display: none; }
+/* Offres en cours */
+.groupe-aide { font-size: 12.5px; color: var(--discret); margin-top: -6px; }
+.fiche .tete { display: flex; align-items: flex-start; gap: 10px; }
+.fiche .tete .intitule { flex: 1; min-width: 0; }
+.puce.note-ia { flex: none; font-weight: 600; }
+.puce.confirmer { background: var(--attention-fond); color: var(--attention); font-weight: 600; }
+.age { font-weight: 600; color: var(--encre); }
+.age.relance { color: var(--attention); }
+.actions { display: flex; align-items: center; gap: 12px; font-size: 13px; padding-top: 2px; }
+.actions a { min-height: 32px; display: inline-flex; align-items: center; }
+.actions .id { margin-left: auto; font-size: 11.5px; color: var(--discret); font-variant-numeric: tabular-nums; }
+.ligne-etat { display: flex; align-items: center; gap: 10px; }
+.ligne-etat button { margin-left: auto; font-size: 16px; line-height: 1; padding: 6px 10px; }
+/* Changement d'état : panneau bas d'écran + message avec Annuler */
+.btn-etat { min-height: 36px; font-weight: 600; background: var(--accent-clair); }
+.fiche.modifiee { border-color: var(--lien); box-shadow: 0 0 0 1px var(--lien); }
+.feuille { position: fixed; inset: auto 0 0 0; margin: 0 auto; width: 100%; max-width: 680px; max-height: 85vh; overflow: auto; box-sizing: border-box; border: 0; border-radius: 16px 16px 0 0; padding: 14px 16px calc(22px + env(safe-area-inset-bottom)); background: var(--carte); color: var(--encre); box-shadow: 0 -4px 16px rgba(11,37,69,.18); }
+.feuille::backdrop { background: rgba(11,37,69,.38); }
+.feuille[open] { display: grid; gap: 10px; }
+.feuille h2 { font-size: 18px; }
+.poignee { width: 40px; height: 4px; border-radius: 2px; background: var(--trait); justify-self: center; }
+.choix { display: grid; gap: 8px; }
+.choix .rubrique { font-size: 12px; font-weight: 600; color: var(--discret); letter-spacing: .02em; text-transform: uppercase; padding-top: 4px; }
+.choix button { min-height: 48px; text-align: left; font-size: 15px; padding: 10px 14px; border-radius: 8px; color: var(--encre); }
+.choix button:disabled { opacity: .5; cursor: wait; }
+.lien-discret { border: 0; background: transparent; color: var(--discret); min-height: 44px; }
+.toast { position: fixed; left: 12px; right: 12px; bottom: calc(84px + env(safe-area-inset-bottom)); max-width: 656px; margin: 0 auto; z-index: 20; background: #1c2733; color: #fff; border-radius: 10px; padding: 10px 12px; display: flex; align-items: center; gap: 12px; font-size: 13.5px; box-shadow: 0 4px 14px rgba(0,0,0,.25); }
+.toast[hidden] { display: none; }
+.toast.erreur { background: #b42318; }
+.toast span { flex: 1; }
+.toast button { min-height: 36px; background: transparent; border: 0; color: #9cc1ee; font-weight: 600; padding: 6px 4px; }
+.toast button[hidden] { display: none; }
+/* Performances */
+:root { --barre: #2f5f97; --rail: #eef1f5; --pastille: #8a4f00; --pastille-texte: #ffffff; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --barre: #7fa9dc; --rail: #253140; --pastille: #f2b766; --pastille-texte: #1a222c; } }
+:root[data-theme="dark"] { --barre: #7fa9dc; --rail: #253140; --pastille: #f2b766; --pastille-texte: #1a222c; }
+.periodes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; background: var(--rail); border-radius: 10px; padding: 3px; }
+.periodes button { min-height: 36px; border: 0; border-radius: 8px; background: transparent; color: var(--discret); font-weight: 600; }
+.periodes button[aria-pressed="true"] { background: var(--carte); color: var(--accent); box-shadow: 0 1px 2px rgba(11,37,69,.12); }
+.kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.kpi { background: var(--carte); border: 1px solid var(--trait); border-radius: 8px; padding: 10px 12px; }
+.kpi .lib, .kpi .sous { font-size: 12px; color: var(--discret); }
+.kpi b { display: block; font: 700 28px/1.1 var(--titre); color: var(--accent); font-variant-numeric: tabular-nums; }
+.carte { background: var(--carte); border: 1px solid var(--trait); border-radius: 8px; padding: 12px; display: grid; gap: 8px; }
+.carte h2 { font-size: 17px; }
+.barre-ligne { display: grid; grid-template-columns: var(--col-lib, 124px) minmax(0, 1fr) 44px; align-items: center; gap: 8px; font-size: 13px; }
+.barre-ligne .val { text-align: right; font-variant-numeric: tabular-nums; }
+.rail { height: 14px; background: var(--rail); border-radius: 4px; overflow: hidden; }
+.rail span { display: block; height: 100%; background: var(--barre); border-radius: 4px; }
+.rythme { display: grid; gap: 3px; align-items: end; height: 150px; border-bottom: 1px solid var(--trait); }
+.rythme .col { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 150px; gap: 2px; font-size: 10.5px; color: var(--discret); font-variant-numeric: tabular-nums; }
+.rythme .baton { width: 100%; background: var(--barre); border-radius: 3px 3px 0 0; }
+.rythme-mois { display: grid; gap: 3px; font-size: 10px; color: var(--discret); text-align: center; }
+.pastille-ent { min-width: 18px; height: 18px; box-sizing: border-box; padding: 0 4px; border-radius: 9px; background: var(--pastille); color: var(--pastille-texte); font: 700 10.5px/18px var(--texte); text-align: center; }
+.legende { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--discret); }
+@media (prefers-reduced-motion: no-preference) { .fiche { transition: border-color .15s; } }
+/* Essai T25 (17/12/2026) : appel, SMS et email natifs, retour dans la page */
+.essai { padding: 12px; display: grid; gap: 10px; }
+.essai label { display: grid; gap: 4px; font-size: 13px; font-weight: 600; }
+.essai input { min-height: 44px; width: 100%; font: 16px var(--texte); color: var(--encre); background: var(--carte); border: 1px solid var(--discret); border-radius: 8px; padding: 0 10px; }
+.essai input:focus-visible { outline: 2px solid var(--lien); outline-offset: 1px; }
+.essai-btns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.essai-btns a { min-height: 48px; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: var(--accent); color: var(--carte); text-decoration: none; font: 600 14px var(--texte); }
+.essai-btns a[aria-disabled="true"] { opacity: .45; }
+.essai-q { border: 2px solid var(--accent); border-radius: 8px; padding: 10px 12px; display: grid; gap: 8px; }
+.essai-q b { font-size: 16px; text-align: center; }
+.essai-q div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.essai-q button { min-height: 44px; font-weight: 600; }
+.essai-res { font-size: 13.5px; display: grid; gap: 2px; }
+.essai-q[hidden], .essai-res:empty { display: none; }
+</style>
+</head>
+<body>
+<main id="page">
+<div class="demo">Démonstration – données fictives</div>
+<div id="vue-resume" class="vue">
+  <div class="entete">
+    <h1 id="titre">Résumé emploi</h1>
+    <div class="periode" id="periode">Chargement des données de démonstration…</div>
+  </div>
+  <div id="bandeaux"></div>
+  <div class="tuiles" id="tuiles" aria-live="polite">
+    <div class="tuile reponse"><b id="nb-rep">–</b><span>Réponses</span></div>
+    <div class="tuile fermee"><b id="nb-fermees">–</b><span>Fermées</span></div>
+    <div class="tuile verif"><b id="nb-verif">–</b><span>À vérifier</span></div>
+    <div class="tuile offre"><b id="nb-offres">–</b><span>Nouvelles</span></div>
+  </div>
+
+  <section aria-label="Essai : appel, SMS et email">
+    <details class="replie" id="bloc-essai">
+      <summary><span>Essai : appel, SMS, email</span></summary>
+      <div class="essai">
+        <div class="note">Saisis ton propre numéro et ton email. Ils restent dans cette page, ne sont jamais enregistrés et disparaissent au rechargement.</div>
+        <label>Numéro de test<input id="essai-tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="06 00 00 00 00"></label>
+        <label>Email de test<input id="essai-mail" type="email" inputmode="email" autocomplete="email" placeholder="nom@example.com"></label>
+        <div class="essai-btns">
+          <a id="essai-appel" data-canal="appel" role="button" aria-disabled="true">Appeler</a>
+          <a id="essai-sms" data-canal="sms" role="button" aria-disabled="true">SMS</a>
+          <a id="essai-email" data-canal="email" role="button" aria-disabled="true">Email</a>
+        </div>
+        <div class="note">Après l'envoi, reviens ici pour terminer.</div>
+        <div class="essai-q" id="essai-q" role="status" hidden>
+          <b id="essai-question"></b>
+          <div><button type="button" id="essai-oui">Oui</button><button type="button" id="essai-non">Non</button></div>
+        </div>
+        <div class="essai-res" id="essai-res" aria-live="polite"></div>
+      </div>
+    </details>
+  </section>
+
+  <section aria-labelledby="h-fermees">
+    <h2 id="h-fermees">Offres fermées</h2>
+    <div class="aide-section">Avis reçus des plateformes. Aucun état modifié.</div>
+    <div class="liste" id="liste-fermees"><div class="vide chargement">Chargement…</div></div>
+  </section>
+
+  <section aria-labelledby="h-rep">
+    <h2 id="h-rep">Réponses à tes candidatures</h2>
+    <div class="liste" id="liste-rep"><div class="vide chargement">Chargement…</div></div>
+  </section>
+
+  <section aria-labelledby="h-verif">
+    <h2 id="h-verif">À vérifier</h2>
+    <div class="liste" id="liste-verif"><div class="vide chargement">Chargement…</div></div>
+  </section>
+
+  <section aria-labelledby="h-offres">
+    <h2 id="h-offres">Nouvelles offres <span class="nb">de la plus récente à la plus ancienne</span></h2>
+    <div class="liste" id="liste-offres"><div class="vide chargement">Chargement…</div></div>
+  </section>
+
+  <section aria-label="Offres renvoyées aujourd'hui, déjà vues">
+    <details class="replie" id="bloc-deja">
+      <summary><span>Renvoyées aujourd'hui, déjà vues</span> <span class="nb" id="nb-deja">–</span></summary>
+      <div class="liste" id="liste-deja"></div>
+    </details>
+  </section>
+
+  <section aria-labelledby="h-qualite">
+    <h2 id="h-qualite">Qualité de tes alertes</h2>
+    <div class="tableau">
+      <table>
+        <thead><tr><th scope="col">Site</th><th scope="col">Emails</th><th scope="col">Lues</th><th scope="col">Déjà<br>vues</th><th scope="col">Re-<br>groupées</th><th scope="col">Nouvelles</th></tr></thead>
+        <tbody id="indicateurs"><tr><td colspan="6" class="chargement">Chargement…</td></tr></tbody>
+      </table>
+    </div>
+    <div class="note">« Déjà vues » : offres déjà présentes dans un résumé précédent ou dans ton suivi. « Regroupées » : la même offre reçue d'un autre site.</div>
+  </section>
+
+  <footer class="pied" id="pied">
+    <div class="etat">
+      <svg width="22" height="22" viewBox="0 0 24 24" role="img" aria-label="Traitement du matin"><circle cx="5" cy="12" r="2.6" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="19" cy="6" r="2.6" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="19" cy="18" r="2.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M7.6 12h3.4c1.6 0 1.6-6 4.4-6h1M11 12c1.6 0 1.6 6 4.4 6h1" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+      <span class="pastille" id="pastille-etat">…</span>
+      <button type="button" id="btn-actualiser" class="actualiser" aria-label="Actualiser">↻</button>
+    </div>
+    <div id="detail-etat" class="detail"></div>
+  </footer>
+</div>
+
+<div id="vue-encours" class="vue" hidden>
+  <div class="entete">
+    <h1>Offres en cours</h1>
+    <div class="ligne-etat"><span class="periode" id="periode-encours">Chargement de ton suivi…</span><button type="button" id="btn-actualiser-encours" aria-label="Actualiser">↻</button></div>
+  </div>
+  <div id="bandeaux-encours"></div>
+  <div id="liste-encours" class="vue"><div class="vide chargement">Chargement…</div></div>
+  <div class="note">« Changer l'état » modifie les données fictives jusqu'au rechargement de la page. Ancienneté en orange : 21 jours ou plus depuis la dernière nouvelle (Date état, sinon date de candidature). « Clôturer : sans réponse » est proposé si l'offre est fermée ou après 30 jours sans nouvelle ; rien n'est clôturé sans ton appui.</div>
+  <dialog id="feuille-etat" class="feuille" aria-labelledby="feuille-titre">
+    <div class="poignee" aria-hidden="true"></div>
+    <h2 id="feuille-titre">Nouvel état</h2>
+    <div id="feuille-offre" class="periode"></div>
+    <div id="feuille-choix" class="choix"></div>
+    <div id="feuille-msg" class="detail"></div>
+    <button type="button" id="feuille-annuler" class="lien-discret">Annuler</button>
+  </dialog>
+</div>
+
+<div id="vue-perf" class="vue" hidden>
+  <div class="entete">
+    <h1>Performances</h1>
+  </div>
+  <div class="periodes" role="group" aria-label="Période">
+    <button type="button" data-periode="tout" aria-pressed="true">Tout</button>
+    <button type="button" data-periode="90" aria-pressed="false">90 jours</button>
+    <button type="button" data-periode="30" aria-pressed="false">30 jours</button>
+  </div>
+  <div class="periode" id="perf-sous-titre">Chargement de ton suivi…</div>
+  <div id="bandeaux-perf"></div>
+  <div id="perf-contenu" class="vue"></div>
+  <div class="note">Calculé sur les données fictives, par date de candidature (Date offre). « Envoyées » exclut À confirmer et Pas de candidature. Réponse = consultée, refus, entretien ou retrait. Sous 10 candidatures, les taux ne sont pas affichés.</div>
+</div>
+<div id="toast" class="toast" role="status" hidden><span id="toast-texte"></span><button type="button" id="toast-annuler" hidden>Annuler</button></div>
+</main>
+
+<nav class="barre" aria-label="Navigation">
+  <div class="barre-int">
+    <button type="button" class="onglet actif" data-vue="resume" aria-current="page">
+      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4z M4 9h16 M8 13h8 M8 16h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+      <span>Résumé</span>
+    </button>
+    <button type="button" class="onglet" data-vue="encours">
+      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14v12H5z M9 7V5h6v2 M5 12h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+      <span>Offres en cours<span class="pastille-nb" id="nb-nav-encours"></span></span>
+    </button>
+    <button type="button" class="onglet" data-vue="perf">
+      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16 M7 16v-4 M12 16V7 M17 16v-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <span>Performances</span>
+    </button>
+  </div>
+</nav>
+
+<script>
+(function () {
+  const SERVEUR = 'demo';
+  const OUTIL = 'get_values';
+  const ID_SHEET = 'demo-relais';
+  const PLAGES = {
+    statut: 'statut!A2:B10',
+    resume: 'resume!A2:N600',
+    indicateurs: 'indicateurs!A2:F20',
+  };
+
+  const etat = { statut: null, resume: null, indicateurs: null, erreurs: {}, storedAt: {} };
+  let source = null;
+  let desabonnements = [];
+
+  // ---------- Suivi des candidatures ----------
+  // Seules les colonnes utiles sont lues (pas le texte des offres) ; la ligne 1 sert à contrôler les en-têtes.
+  const ID_SUIVI = 'demo-suivi';
+  const PLAGES_SUIVI = {
+    offre: "'Liste offres'!C1:I1000",
+    note: "'Liste offres'!K1:K1000",
+    etat: "'Liste offres'!P1:T1000",
+  };
+  const ENTETES = {
+    offre: ['URL offre', 'Titre offre', 'Date offre', 'Entreprise', "Secteur d'activité", 'Localisation géographique', 'Titre CV'],
+    note: ['Note Evaluation AI'],
+    etat: ['Etat', 'Lien CV', 'ID offre', 'Date état', 'Fermée le'],
+  };
+  const SEUIL_RELANCE = 21; // jours sans nouvelle avant de proposer une relance
+  const SEUIL_CLOTURE = 30; // jours sans nouvelle avant de proposer « Clôturer : sans réponse »
+  const ETAT_SANS_REPONSE = 'Candidature sans réponse';
+  const GROUPES = [
+    { etat: 'Entretien en cours', titre: 'Entretien en cours', aide: '' },
+    { etat: 'Candidature consultée', titre: 'Consultée', aide: 'Le recruteur a ouvert ta candidature', relance: true },
+    { etat: 'Candidature envoyée ?', titre: 'À confirmer', aide: 'CV généré, envoi pas encore confirmé', confirmer: true },
+    { etat: 'Candidature envoyée', titre: 'Envoyée', aide: 'En attente de réponse', relance: true },
+  ];
+  // Choix proposés selon l'état actuel
+  const TRANSITIONS = {
+    'Candidature envoyée ?': { encours: ['Candidature envoyée'], cloture: ['Pas de candidature pour cette offre'] },
+    'Candidature envoyée': { encours: ['Entretien en cours', 'Candidature consultée'], cloture: ['Candidature refusée directement', 'Candidature sans réponse'] },
+    'Candidature consultée': { encours: ['Entretien en cours'], cloture: ['Candidature refusée directement', 'Candidature sans réponse'] },
+    'Entretien en cours': { encours: [], cloture: ['Candidature refusée suite entretien', 'Candidature retirée suite entretien'] },
+  };
+  const suivi = { offre: null, note: null, etat: null, erreur: null, storedAt: null };
+  let desabSuivi = [];
+  let dernierModifie = null;
+  let ecritureEnCours = false;
+  let minuteurToast = null;
+
+  // ---------- Source de données de démonstration ----------
+  // Remplace le connecteur d'origine : mêmes fonctions (callTool, watchTool, invalidate), données inventées, en mémoire.
+  // Pour brancher une vraie source plus tard, c'est le seul bloc à remplacer. Tout revient à zéro au rechargement.
+  function creerSourceDemo() {
+    const pause = () => new Promise(r => setTimeout(r, 150));
+    const p = aujourdhuiParis().split('/');
+    const base = Date.UTC(+p[2], +p[1] - 1, +p[0]);
+    // Date au format jj/mm/aaaa, n jours avant aujourd'hui
+    const ilYa = n => new Date(base - n * 86400000).toLocaleDateString('fr-FR', { timeZone: 'UTC', day: '2-digit', month: '2-digit', year: 'numeric' });
+    const ENT = ['Démo Azur', 'Démo Boréal', 'Démo Cobalt', 'Démo Delta', 'Démo Érable', 'Démo Falaise', 'Démo Granit', 'Démo Horizon'];
+    const VILLES = ['Portclair', 'Rocheval', 'Montbrume', 'Valdoré', 'Saint-Exemple'];
+    const POSTES = ['Directeur de site', "Responsable d'agence", "Responsable d'exploitation", 'Directeur de résidence', "Chef d'établissement", 'Responsable de magasin', 'Responsable logistique'];
+    const SECTEURS = ['Services', 'Logistique', 'Commerce', 'Hébergement'];
+
+    // [état, candidature il y a n jours, note IA, état daté d'il y a n jours (ou null), fermée il y a n jours (ou null)]
+    const CAS = [
+      ['Entretien en cours', 18, 8, 1, null],
+      ['Entretien en cours', 26, 7, 6, null],
+      ['Candidature consultée', 9, 7, 4, null],
+      ['Candidature consultée', 33, 6, 23, null],
+      ['Candidature consultée', 48, 5, 36, null],
+      ['Candidature envoyée ?', 0, 6, null, null],
+      ['Candidature envoyée ?', 2, 4, null, null],
+      ['Candidature envoyée', 1, 8, null, null],
+      ['Candidature envoyée', 5, 6, null, null],
+      ['Candidature envoyée', 8, 5, null, null],
+      ['Candidature envoyée', 12, 3, null, 0],
+      ['Candidature envoyée', 16, 7, null, null],
+      ['Candidature envoyée', 22, 6, null, null],
+      ['Candidature envoyée', 27, 4, null, 0],
+      ['Candidature envoyée', 41, 5, null, null],
+      ['Candidature refusée directement', 14, 4, 7, null],
+      ['Candidature refusée directement', 29, 3, 20, null],
+      ['Candidature refusée directement', 52, 5, 40, null],
+      ['Candidature refusée directement', 66, 2, 50, null],
+      ['Candidature refusée directement', 80, 4, 71, null],
+      ['Candidature refusée directement', 97, 6, 85, null],
+      ['Candidature refusée directement', 118, 3, 104, null],
+      ['Candidature refusée directement', 133, 4, 120, null],
+      ['Candidature refusée directement', 151, 5, 139, null],
+      ['Candidature refusée directement', 176, 2, 160, null],
+      ['Candidature refusée directement', 204, 4, 190, null],
+      ['Candidature refusée directement', 232, 3, 221, null],
+      ['Candidature sans réponse', 60, 4, 28, null],
+      ['Candidature sans réponse', 74, 6, 43, null],
+      ['Candidature sans réponse', 103, 3, 70, null],
+      ['Candidature sans réponse', 126, 5, 92, null],
+      ['Candidature sans réponse', 158, 4, 125, null],
+      ['Candidature sans réponse', 189, 2, 155, null],
+      ['Candidature sans réponse', 215, 4, 180, null],
+      ['Candidature refusée suite entretien', 87, 7, 58, null],
+      ['Candidature refusée suite entretien', 142, 4, 110, null],
+      ['Candidature retirée suite entretien', 168, 8, 140, null],
+      ['Pas de candidature pour cette offre', 11, 2, 11, null],
+      ['Pas de candidature pour cette offre', 57, 3, 57, null],
+      ['Pas de candidature pour cette offre', 111, 1, 111, null],
+    ];
+    const suiviDemo = CAS.map((c, i) => {
+      const id = `DEMO-${String(i + 1).padStart(3, '0')}`;
+      return {
+        offre: [`https://example.com/offres/${id}`, POSTES[i % POSTES.length], ilYa(c[1]), ENT[i % ENT.length], SECTEURS[i % SECTEURS.length], VILLES[i % VILLES.length], 'CV de démonstration'],
+        note: [String(c[2])],
+        etat: [c[0], `https://example.com/cv/${id}`, id, c[3] == null ? '' : ilYa(c[3]), c[4] == null ? '' : ilYa(c[4])],
+      };
+    });
+
+    const RIEN = 'Aucun point de vigilance repéré.';
+    const OFFRES = [
+      ['Directeur de site', 0, 1, 'Site Alpha, Site Gamma', '42 000 - 46 000 €', RIEN],
+      ["Responsable d'agence", 1, 0, 'Site Alpha', '', 'Salaire non indiqué.'],
+      ['Responsable logistique', 2, 2, 'Site Bêta', '38 000 €', 'Horaires décalés mentionnés.'],
+      ['Directeur de résidence', 3, 3, 'Site Alpha', '45 000 €', RIEN],
+      ["Chef d'établissement", 4, 4, 'Site Delta', '', 'Déplacements réguliers.'],
+      ['Responsable de magasin', 5, 0, 'Site Bêta, Site Alpha', '36 000 € (estimé ?)', 'Travail le samedi.'],
+      ["Responsable d'exploitation", 6, 1, 'Site Alpha', '40 000 €', RIEN],
+      ['Directeur adjoint', 7, 2, 'Site Gamma', '', 'Contrat à durée déterminée de 12 mois.'],
+      ['Responsable de centre', 0, 3, 'Site Alpha', '39 000 - 43 000 €', RIEN],
+      ['Responsable de dépôt', 1, 4, 'Site Bêta', '37 000 €', 'Astreintes mentionnées.'],
+    ].map((o, i) => ['offre', ilYa(i < 6 ? 0 : 1), o[0], `https://example.com/nouvelles/${i + 1}`, ENT[o[1]], VILLES[o[2]], o[3], o[4], o[5]]);
+    const DEJA = [
+      ['Responsable de secteur', 2, 0, 'Site Alpha', '38 000 €', 2],
+      ["Directeur d'exploitation", 4, 1, 'Site Alpha', '', 4],
+      ['Responsable de site', 6, 3, 'Site Bêta', '41 000 €', 6],
+    ].map((o, i) => ['deja_vue', ilYa(0), o[0], `https://example.com/deja-vues/${i + 1}`, ENT[o[1]], VILLES[o[2]], o[3], o[4], `Affichée le ${ilYa(o[5])}`]);
+    const s = i => suiviDemo[i];
+    const REPONSES = [
+      ['reponse', ilYa(0), s(0).offre[1], '', s(0).offre[3], '', '', '', 'Le recruteur propose un créneau pour un second entretien.', 'Suite de notre échange', 'recrutement@example.com', s(0).etat[0], 'demo'],
+      ['reponse', ilYa(0), s(2).offre[1], '', s(2).offre[3], '', '', '', 'Le recruteur demande tes disponibilités.', 'Votre candidature', 'contact@example.com', s(2).etat[0], 'demo'],
+    ];
+    const VERIF = [
+      ['a_verifier', ilYa(0), '', '', '', '', '', '', 'Ressemble à une réponse, mais aucune candidature ne correspond.', 'Votre dossier', 'rh@example.com', '', 'demo'],
+      ['a_verifier', ilYa(0), 'Responsable de plateforme', 'https://example.com/a-verifier/1', 'Démo Cobalt', 'Montbrume', 'Site Bêta', '', 'Peut-être déjà dans ton suivi : intitulé proche.', '', '', '', ''],
+    ];
+    const FERMEES = [10, 13].map(i => ['fermee', ilYa(0), s(i).offre[1], s(i).offre[0], s(i).offre[3], s(i).offre[5], 'Site Alpha', s(i).offre[2], s(i).offre[1], 'Offre fermée', 'avis@example.com', s(i).etat[0], 'demo', s(i).etat[2]]);
+
+    const relais = {
+      [PLAGES.statut]: [
+        ['date_resume', ilYa(0)], ['periode_debut', `${ilYa(1)} 07:45`], ['periode_fin', `${ilYa(0)} 07:45`],
+        ['etat', 'OK'], ['emails_alertes_lus', '10'], ['emails_illisibles', '0'], ['emails_ignores', '6'], ['message', ''], ['maj_le', `${ilYa(0)} 07:45`],
+      ],
+      [PLAGES.resume]: [...FERMEES, ...REPONSES, ...VERIF, ...OFFRES, ...DEJA],
+      // Site | Emails | Offres lues | Déjà vues | Nouvelles | Regroupées
+      [PLAGES.indicateurs]: [['Site Alpha', '4', '8', '2', '5', '1'], ['Site Bêta', '3', '4', '1', '3', '0'], ['Site Gamma', '2', '2', '0', '1', '1'], ['Site Delta', '1', '1', '0', '1', '0']],
+    };
+
+    function lire(id, plage) {
+      if (id === ID_SHEET) return relais[plage] || [];
+      const cle = Object.keys(PLAGES_SUIVI).find(k => PLAGES_SUIVI[k] === plage);
+      if (cle) return [ENTETES[cle], ...suiviDemo.map(x => x[cle])];
+      const m = /!P(\d+):S\1$/.exec(plage);
+      return m && suiviDemo[m[1] - 2] ? [suiviDemo[m[1] - 2].etat.slice(0, 4)] : [];
+    }
+    const reponse = valeurs => ({ payload: { values: JSON.parse(JSON.stringify(valeurs)) }, cache: { storedAt: Date.now() } });
+
+    return {
+      async callTool(serveur, outil, args) {
+        await pause();
+        if (outil !== 'update_values') return reponse(lire(args.spreadsheetId, args.range));
+        const m = /!([PS])(\d+)$/.exec(args.range);
+        const ligne = m && suiviDemo[m[2] - 2];
+        if (!ligne) throw new Error('Ligne inconnue');
+        const v = args.values[0][0];
+        if (m[1] === 'P') ligne.etat[0] = v; else ligne.etat[3] = texteSerial(v);
+        return reponse([]);
+      },
+      watchTool(serveur, outil, args, suite) {
+        let actif = true;
+        pause().then(() => { if (actif) suite({ type: 'data', result: reponse(lire(args.spreadsheetId, args.range)) }); });
+        return () => { actif = false; };
+      },
+      async invalidate() {},
+    };
+  }
+
+  // ---------- Outils d'affichage ----------
+  const $ = id => document.getElementById(id);
+  function el(tag, attrs, ...enfants) {
+    const n = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs || {})) {
+      if (k === 'class') n.className = v; else if (k === 'text') n.textContent = v; else n.setAttribute(k, v);
+    }
+    for (const e of enfants) if (e != null && e !== '') n.append(e);
+    return n;
+  }
+  function lien(texte, url) {
+    if (!url || !/^https:\/\//.test(url)) return document.createTextNode(texte);
+    return el('a', { href: url, target: '_blank', rel: 'noopener noreferrer', text: texte });
+  }
+  // Action non branchée dans la démonstration (emails, génération de CV)
+  function boutonDesactive(classe, ...contenu) {
+    const b = el('button', { type: 'button', class: classe }, ...contenu);
+    b.addEventListener('click', () => montrerToast('Désactivé dans la démo'));
+    return b;
+  }
+  function aujourdhuiParis() {
+    return new Date().toLocaleDateString('fr-FR', { timeZone: 'Europe/Paris', day: '2-digit', month: '2-digit', year: 'numeric' });
+  }
+  function lireValeurs(resultat) {
+    const p = resultat && resultat.payload;
+    if (p && Array.isArray(p.values)) return p.values;
+    if (p && p.content && Array.isArray(p.content.values)) return p.content.values;
+    if (p && typeof p === 'object' && !Array.isArray(p) && p.range && !p.values) return [];
+    return null;
+  }
+
+  // ---------- Rendu ----------
+  function rendre() {
+    const bandeaux = $('bandeaux');
+    bandeaux.replaceChildren();
+
+    // Erreurs de connexion : un seul message si toutes les lectures échouent pour la même raison
+    const codes = Object.values(etat.erreurs).filter(Boolean).map(e => e.code);
+    if (codes.length) {
+      bandeaux.append(bandeauErreur());
+    }
+
+    // Statut
+    const s = Object.fromEntries((etat.statut || []).map(l => [l[0], l[1] ?? '']));
+    if (etat.statut) {
+      $('titre').textContent = `Résumé emploi – ${s.date_resume || '?'}`;
+      const per = $('periode');
+      per.replaceChildren();
+      if (s.periode_debut) per.append('Emails reçus', el('br'), `du ${s.periode_debut} au ${s.periode_fin}`);
+      if (s.date_resume && s.date_resume !== aujourdhuiParis()) {
+        bandeaux.append(el('div', { class: 'bandeau attention', text: `Ce résumé date du ${s.date_resume}. Celui d'aujourd'hui n'a pas été produit.` }));
+      }
+      const pastille = $('pastille-etat');
+      const v = String(s.etat || '').toUpperCase();
+      pastille.className = 'pastille ' + (v === 'OK' ? 'ok' : v.startsWith('OK') ? 'reserve' : 'erreur');
+      pastille.textContent = v === 'OK' ? '✓ Exécution complète' : v.startsWith('OK') ? 'Terminé avec réserves' : (v ? '✕ En erreur' : 'État inconnu');
+      const detail = $('detail-etat');
+      detail.replaceChildren();
+      const ignores = Number(s.emails_ignores || 0);
+      const sansOffre = Number(s.emails_illisibles || 0);
+      detail.append(el('div', { text: [`${s.emails_alertes_lus || 0} alertes lues`, sansOffre ? `${sansOffre} sans offre` : null, `${ignores} autres emails ignorés`].filter(Boolean).join(' · ') }));
+      if (s.message) detail.append(el('div', { class: 'msg', text: s.message }));
+      detail.append(el('div', { id: 'fraicheur' }));
+    }
+
+    // Résumé
+    if (etat.resume) {
+      const lignes = etat.resume.filter(l => l && l[0]);
+      const rep = lignes.filter(l => l[0] === 'reponse');
+      const verif = lignes.filter(l => l[0] === 'a_verifier');
+      const offres = lignes.filter(l => l[0] === 'offre');
+      const fermees = lignes.filter(l => l[0] === 'fermee');
+      $('nb-fermees').textContent = fermees.length;
+      remplir('liste-fermees', fermees.map(ficheFermee), 'Aucune offre en cours signalée fermée depuis le dernier résumé.');
+      $('nb-rep').textContent = rep.length;
+      $('nb-verif').textContent = verif.length;
+      $('nb-offres').textContent = offres.length;
+      remplir('liste-rep', rep.map(ficheReponse), 'Aucune réponse depuis le dernier résumé.');
+      remplir('liste-verif', verif.map(ficheVerif), 'Rien à vérifier.');
+      remplir('liste-offres', offres.map(ficheOffre), 'Aucune nouvelle offre depuis le dernier résumé.');
+      const deja = lignes.filter(l => l[0] === 'deja_vue');
+      $('nb-deja').textContent = deja.length ? `${deja.length} offre${deja.length > 1 ? 's' : ''}` : 'aucune';
+      remplir('liste-deja', deja.map(ficheDeja), 'Aucune offre déjà vue n\'a été renvoyée aujourd\'hui.');
+    }
+
+    // Indicateurs
+    if (etat.indicateurs) {
+      const corps = $('indicateurs');
+      const lignes = etat.indicateurs.filter(l => l && l[0]);
+      corps.replaceChildren(...(lignes.length ? lignes.map(l =>
+        el('tr', {}, el('td', { text: l[0] }), el('td', { text: l[1] ?? '' }), el('td', { text: l[2] ?? '' }),
+          el('td', { text: l[3] ?? '' }), el('td', { text: l[5] ?? '' }), el('td', { text: l[4] ?? '' })))
+        : [el('tr', {}, el('td', { colspan: '6', text: 'Aucun email d\'alerte sur la période.' }))]));
+    }
+
+    // Fraîcheur : heure d'exécution + lecture des données, sur une seule ligne
+    const dates = Object.values(etat.storedAt).filter(Boolean);
+    const lu = dates.length ? new Date(Math.min(...dates)).toLocaleTimeString('fr-FR', { timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit' }) : '';
+    const f = $('fraicheur');
+    if (f) f.textContent = [s.maj_le ? `Exécuté le ${s.maj_le}` : null, lu ? `affiché à ${lu}` : null].filter(Boolean).join(' · ');
+  }
+
+  // ---------- Offres en cours ----------
+  function joursDepuis(txt) {
+    const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(String(txt || '').trim());
+    if (!m) return null;
+    const p = aujourdhuiParis().split('/');
+    return Math.round((Date.UTC(+p[2], +p[1] - 1, +p[0]) - Date.UTC(+m[3], +m[2] - 1, +m[1])) / 86400000);
+  }
+
+  function majCompteur(n) {
+    $('nb-nav-encours').textContent = n == null ? '' : String(n);
+  }
+
+  function rendreEnCours() {
+    const zone = $('liste-encours');
+    const msg = $('bandeaux-encours');
+    msg.replaceChildren();
+    if (suivi.erreur) msg.append(bandeauErreur());
+    if (!suivi.offre || !suivi.note || !suivi.etat) {
+      if (!suivi.erreur) zone.replaceChildren(el('div', { class: 'vide chargement', text: 'Chargement de ton suivi…' }));
+      else zone.replaceChildren();
+      return;
+    }
+    // Contrôle des en-têtes : si une colonne a bougé, on n'affiche rien plutôt qu'une lecture fausse
+    const decalees = Object.entries(ENTETES).filter(([cle, attendus]) =>
+      attendus.some((h, i) => String((suivi[cle][0] || [])[i] || '').trim() !== h));
+    if (decalees.length) {
+      msg.append(el('div', { class: 'bandeau alerte', text: 'Les colonnes du suivi ne sont plus à leur place (attendu : C à I, K, P à T, en-têtes en ligne 1). Rien n\'est affiché pour éviter une lecture fausse : remets les colonnes en place.' }));
+      zone.replaceChildren();
+      majCompteur(null);
+      return;
+    }
+    const lignes = [];
+    const n = Math.max(suivi.offre.length, suivi.etat.length);
+    for (let i = 1; i < n; i++) {
+      const o = suivi.offre[i] || [], e = suivi.etat[i] || [], k = suivi.note[i] || [];
+      const etatLigne = String(e[0] || '').trim();
+      if (!GROUPES.some(g => g.etat === etatLigne)) continue;
+      lignes.push({
+        etat: etatLigne,
+        url: (String(o[0] || '').match(/https:\/\/\S+/) || [''])[0],
+        titre: String(o[1] || '').trim() || '(sans intitulé)',
+        date: String(o[2] || '').trim(),
+        entreprise: String(o[3] || '').trim(),
+        lieu: String(o[5] || '').trim(),
+        note: String(k[0] || '').trim(),
+        cv: String(e[1] || '').trim(),
+        id: String(e[2] || '').trim(),
+        dateEtat: String(e[3] || '').trim(),
+        fermeeLe: String(e[4] || '').trim(),
+        ligne: i + 1,
+        jours: joursDepuis(e[3]) ?? joursDepuis(o[2]),
+      });
+    }
+    majCompteur(lignes.length);
+    const lu = suivi.storedAt ? new Date(suivi.storedAt).toLocaleTimeString('fr-FR', { timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit' }) : '';
+    const aCloturer = lignes.filter(l => raisonCloture(l)).length;
+    $('periode-encours').textContent = `${lignes.length} candidature${lignes.length > 1 ? 's' : ''}${aCloturer ? ` · ${aCloturer} à clôturer ?` : ''}${lu ? ` · suivi lu à ${lu}` : ''}`;
+    const sections = GROUPES.map(g => {
+      const du = lignes.filter(l => l.etat === g.etat)
+        .sort((a, b) => (a.jours ?? 1e9) - (b.jours ?? 1e9));
+      if (!du.length) return null;
+      return el('section', { 'aria-label': g.titre },
+        el('h2', {}, document.createTextNode(g.titre), el('span', { class: 'nb', text: String(du.length) })),
+        g.aide ? el('div', { class: 'groupe-aide', text: g.aide }) : null,
+        el('div', { class: 'liste' }, ...du.map(l => ficheEnCours(l, g))));
+    }).filter(Boolean);
+    zone.replaceChildren(...(sections.length ? sections : [el('div', { class: 'vide', text: 'Aucune candidature en cours.' })]));
+  }
+
+  // Raison de proposer la clôture « sans réponse », ou null. Seulement Envoyée / Consultée.
+  function raisonCloture(l) {
+    if (l.etat !== 'Candidature envoyée' && l.etat !== 'Candidature consultée') return null;
+    if (l.fermeeLe) return 'Offre fermée par la plateforme';
+    if (l.jours != null && l.jours >= SEUIL_CLOTURE) return `${l.jours} jours sans nouvelle (seuil ${SEUIL_CLOTURE} j)`;
+    return null;
+  }
+
+  function blocCloture(l) {
+    const raison = raisonCloture(l);
+    if (!raison || !source || !l.id || !(TRANSITIONS[l.etat] || {}).cloture?.includes(ETAT_SANS_REPONSE)) return null;
+    const b = el('button', { type: 'button', text: 'Clôturer : sans réponse' });
+    b.addEventListener('click', async () => {
+      if (ecritureEnCours) return;
+      ecritureEnCours = true;
+      b.disabled = true;
+      try {
+        const avant = await changerEtat(l, l.etat, ETAT_SANS_REPONSE, serialAujourdhui());
+        ecritureEnCours = false;
+        montrerToast(`Enregistré dans ton suivi : ${ETAT_SANS_REPONSE}${avant.dateOk ? '' : ' (date non enregistrée)'}`, async () => {
+          await changerEtat({ ...l, etat: ETAT_SANS_REPONSE }, ETAT_SANS_REPONSE, l.etat, avant.date);
+          montrerToast(`Annulé : retour à « ${l.etat} »`);
+        });
+      } catch (e) {
+        b.disabled = false;
+        montrerToast(messageEcriture(e), null, true);
+      } finally {
+        ecritureEnCours = false;
+      }
+    });
+    return el('div', { class: 'cloture' }, el('span', { text: raison }), b);
+  }
+
+  function ficheEnCours(l, g) {
+    const relance = g.relance && l.jours != null && l.jours >= SEUIL_RELANCE;
+    const age = l.jours == null ? '' : l.jours <= 0 ? 'aujourd\'hui' : `${l.jours} j`;
+    const modifiable = !!(source && TRANSITIONS[l.etat] && l.id);
+    let btnEtat = null;
+    if (modifiable) {
+      btnEtat = el('button', { type: 'button', class: 'btn-etat', text: 'Changer l\'état' });
+      btnEtat.addEventListener('click', () => ouvrirFeuille(l));
+    }
+    return el('article', { class: 'fiche' + (l.id && l.id === dernierModifie ? ' modifiee' : '') },
+      el('div', { class: 'tete' },
+        el('div', { class: 'intitule' }, lien(l.titre, l.url)),
+        l.note ? el('span', { class: 'puce note-ia', text: `IA ${l.note}` }) : null),
+      el('div', { class: 'ligne', text: [l.entreprise, l.lieu].filter(Boolean).join(' · ') }),
+      el('div', { class: 'meta' },
+        g.confirmer ? el('span', { class: 'puce confirmer', text: 'À confirmer' }) : null,
+        l.fermeeLe ? el('span', { class: 'puce fermee', text: `Offre fermée le ${l.fermeeLe.slice(0, 5)}` }) : null,
+        l.date ? el('span', { text: `Candidature du ${l.date}` }) : null,
+        l.dateEtat ? el('span', { text: `État du ${l.dateEtat}` }) : null,
+        age ? el('span', { class: relance ? 'age relance' : 'age', text: relance ? `${age} · à relancer ?` : age }) : null),
+      blocCloture(l),
+      el('div', { class: 'actions' },
+        l.cv ? lien('Ouvrir le CV', l.cv) : el('span', { class: 'note', text: 'Pas de lien CV' }),
+        btnEtat,
+        l.id ? el('span', { class: 'id', text: l.id }) : null));
+  }
+
+  // ---------- Changement d'état ----------
+  class RefusEcriture extends Error {}
+  const SERIAL_1970 = 25569; // n° de série du 01/01/1970
+  function serialAujourdhui() {
+    const p = aujourdhuiParis().split('/');
+    return Date.UTC(+p[2], +p[1] - 1, +p[0]) / 86400000 + SERIAL_1970;
+  }
+  function serialDepuis(txt) {
+    const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(String(txt || '').trim());
+    return m ? Date.UTC(+m[3], +m[2] - 1, +m[1]) / 86400000 + SERIAL_1970 : '';
+  }
+  function texteSerial(s) {
+    if (s === '' || s == null) return '';
+    return new Date((s - SERIAL_1970) * 86400000).toLocaleDateString('fr-FR', { timeZone: 'UTC', day: '2-digit', month: '2-digit', year: 'numeric' });
+  }
+  function libelle(etatLigne) {
+    const g = GROUPES.find(x => x.etat === etatLigne);
+    return g ? g.titre : etatLigne;
+  }
+
+  function messageEcriture(e) {
+    if (e instanceof RefusEcriture) return e.message;
+    return 'L\'enregistrement n\'a pas abouti. Recharge la page puis recommence.';
+  }
+
+  // Relit la ligne, vérifie ID offre + état attendu, puis écrit Etat (P) et Date état (S). Rien n'est écrit si la vérification échoue.
+  async function changerEtat(l, attendu, nouvel, dateSerial) {
+    const lu = await source.callTool(SERVEUR, OUTIL, { spreadsheetId: ID_SUIVI, range: `'Liste offres'!P${l.ligne}:S${l.ligne}` }, { cache: { staleTime: 0, gcTime: 0 } });
+    const v = (lireValeurs(lu) || [])[0] || [];
+    if (String(v[2] || '').trim() !== l.id) throw new RefusEcriture('La ligne de cette offre a changé de place dans le suivi (tri ou insertion ?). Rien n\'a été écrit : actualise la page puis recommence.');
+    if (String(v[0] || '').trim() !== attendu) throw new RefusEcriture(`L'état de cette offre a déjà été modifié dans le suivi (« ${String(v[0] || 'vide')} »). Rien n'a été écrit : actualise la page.`);
+    const avant = { etat: attendu, date: serialDepuis(v[3]) };
+    await source.callTool(SERVEUR, 'update_values', { spreadsheetId: ID_SUIVI, range: `'Liste offres'!P${l.ligne}`, values: [[nouvel]] });
+    let dateOk = true;
+    try {
+      await source.callTool(SERVEUR, 'update_values', { spreadsheetId: ID_SUIVI, range: `'Liste offres'!S${l.ligne}`, values: [[dateSerial]] });
+    } catch (e) { dateOk = false; }
+    // Affichage immédiat, puis relecture du suivi
+    const r = suivi.etat && suivi.etat[l.ligne - 1];
+    if (r) { r[0] = nouvel; if (dateOk) r[3] = texteSerial(dateSerial); }
+    dernierModifie = l.id;
+    rendreEnCours();
+    try { await source.invalidate(SERVEUR, OUTIL); } catch (e) {}
+    surveillerSuivi();
+    return { ...avant, dateOk };
+  }
+
+  function montrerToast(texte, annuler, erreur) {
+    const t = $('toast');
+    const b = $('toast-annuler');
+    clearTimeout(minuteurToast);
+    $('toast-texte').textContent = texte;
+    t.classList.toggle('erreur', !!erreur);
+    b.hidden = !annuler;
+    b.onclick = annuler ? async () => {
+      if (ecritureEnCours) return;
+      ecritureEnCours = true;
+      b.hidden = true;
+      clearTimeout(minuteurToast);
+      $('toast-texte').textContent = 'Annulation en cours…';
+      try { await annuler(); } catch (e) { montrerToast(messageEcriture(e), null, true); }
+      finally { ecritureEnCours = false; }
+    } : null;
+    t.hidden = false;
+    minuteurToast = setTimeout(() => { t.hidden = true; }, erreur ? 10000 : 6000);
+  }
+
+  function ouvrirFeuille(l) {
+    const t = TRANSITIONS[l.etat];
+    if (!t || ecritureEnCours) return;
+    $('feuille-offre').textContent = `${l.titre}${l.entreprise ? ' · ' + l.entreprise : ''} · actuellement « ${libelle(l.etat)} »`;
+    $('feuille-msg').replaceChildren();
+    const choix = [];
+    if (t.encours.length) choix.push(el('div', { class: 'rubrique', text: 'Toujours en cours' }), ...t.encours.map(e => boutonChoix(l, e)));
+    if (t.cloture.length) choix.push(el('div', { class: 'rubrique', text: 'Clôture · l\'offre quitte la liste' }), ...t.cloture.map(e => boutonChoix(l, e)));
+    $('feuille-choix').replaceChildren(...choix);
+    $('feuille-etat').showModal();
+  }
+
+  function boutonChoix(l, nouvel) {
+    const b = el('button', { type: 'button', text: nouvel });
+    b.addEventListener('click', async () => {
+      if (ecritureEnCours) return;
+      ecritureEnCours = true;
+      const boutons = [...$('feuille-choix').querySelectorAll('button')];
+      boutons.forEach(x => { x.disabled = true; });
+      $('feuille-msg').replaceChildren(el('div', { text: 'Vérification de la ligne puis enregistrement…' }));
+      try {
+        const avant = await changerEtat(l, l.etat, nouvel, serialAujourdhui());
+        $('feuille-etat').close();
+        ecritureEnCours = false;
+        montrerToast(`Enregistré dans ton suivi : ${nouvel}${avant.dateOk ? '' : ' (date non enregistrée)'}`, async () => {
+          await changerEtat({ ...l, etat: nouvel }, nouvel, l.etat, avant.date);
+          montrerToast(`Annulé : retour à « ${l.etat} »`);
+        });
+      } catch (e) {
+        $('feuille-msg').replaceChildren(el('div', { class: 'msg', text: messageEcriture(e) }));
+        boutons.forEach(x => { x.disabled = false; });
+      } finally {
+        ecritureEnCours = false;
+      }
+    });
+    return b;
+  }
+
+  // ---------- Performances ----------
+  // Groupes repris de la feuille Nomenclature (États envoyés / réponse / entretien)
+  const ETATS_ENVOYES = ['Candidature envoyée', 'Candidature consultée', 'Candidature sans réponse', 'Candidature refusée directement', 'Candidature refusée suite entretien', 'Entretien en cours', 'Candidature retirée suite entretien'];
+  const ETATS_REPONSE = ['Candidature consultée', 'Candidature refusée directement', 'Candidature refusée suite entretien', 'Entretien en cours', 'Candidature retirée suite entretien'];
+  const ETATS_ENTRETIEN = ['Entretien en cours', 'Candidature refusée suite entretien', 'Candidature retirée suite entretien'];
+  const ISSUES = [
+    ['Refus direct', ['Candidature refusée directement']],
+    ['Sans réponse', ['Candidature sans réponse']],
+    ['En attente', ['Candidature envoyée', 'Candidature consultée']],
+    ['Entretien en cours', ['Entretien en cours']],
+    ['Refus après entretien', ['Candidature refusée suite entretien']],
+    ['Retirée après entretien', ['Candidature retirée suite entretien']],
+  ];
+  const SEUIL_NOTE = 5;      // Nomenclature : seuil note IA
+  const ECHANTILLON_MIN = 10; // en dessous, pas de pourcentage
+  const MOIS_COURTS = ['jan', 'fév', 'mar', 'avr', 'mai', 'juin', 'juil', 'août', 'sep', 'oct', 'nov', 'déc'];
+  let periodePerf = 'tout';
+
+  function lireNote(txt) {
+    const m = /^\s*(\d+(?:[.,]\d+)?)/.exec(String(txt || ''));
+    return m ? parseFloat(m[1].replace(',', '.')) : null;
+  }
+  const pc = (a, b) => b ? Math.round(a / b * 100) : 0;
+  function barre(libelle, valeur, part, colLib) {
+    const l = el('div', { class: 'barre-ligne' },
+      el('span', { text: libelle }),
+      el('div', { class: 'rail' }, el('span', { style: `width: ${Math.max(0, Math.min(100, part))}%` })),
+      el('span', { class: 'val', text: valeur }));
+    if (colLib) l.style.setProperty('--col-lib', colLib);
+    return l;
+  }
+  function kpi(lib, valeur, sous) {
+    return el('div', { class: 'kpi' }, el('div', { class: 'lib', text: lib }), el('b', { text: valeur }), el('div', { class: 'sous', text: sous }));
+  }
+
+  function rendrePerf() {
+    const zone = $('perf-contenu');
+    const msg = $('bandeaux-perf');
+    msg.replaceChildren();
+    for (const b of document.querySelectorAll('.periodes button')) b.setAttribute('aria-pressed', String(b.dataset.periode === periodePerf));
+    if (suivi.erreur) msg.append(bandeauErreur());
+    if (!suivi.offre || !suivi.note || !suivi.etat) { zone.replaceChildren(); return; }
+    const decalees = Object.entries(ENTETES).filter(([cle, attendus]) => attendus.some((h, i) => String((suivi[cle][0] || [])[i] || '').trim() !== h));
+    if (decalees.length) { $('perf-sous-titre').textContent = ''; zone.replaceChildren(el('div', { class: 'bandeau alerte', text: 'Les colonnes du suivi ne sont plus à leur place : indicateurs non calculés.' })); return; }
+
+    const jours = periodePerf === 'tout' ? null : Number(periodePerf);
+    const toutes = [];
+    const n = Math.max(suivi.offre.length, suivi.etat.length);
+    for (let i = 1; i < n; i++) {
+      const o = suivi.offre[i] || [], e = suivi.etat[i] || [], k = suivi.note[i] || [];
+      const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(String(o[2] || '').trim());
+      const etatLigne = String(e[0] || '').trim();
+      if (!m || !ETATS_ENVOYES.includes(etatLigne)) continue;
+      toutes.push({ etat: etatLigne, an: +m[3], mois: +m[2] - 1, age: joursDepuis(o[2]), note: lireNote(k[0]) });
+    }
+    const sel = toutes.filter(x => jours == null || (x.age != null && x.age < jours));
+    const env = sel.length;
+    const rep = sel.filter(x => ETATS_REPONSE.includes(x.etat)).length;
+    const ent = sel.filter(x => ETATS_ENTRETIEN.includes(x.etat)).length;
+    const attente = sel.filter(x => x.etat === 'Candidature envoyée' || x.etat === 'Candidature consultée').length;
+    const assez = env >= ECHANTILLON_MIN;
+
+    // Mois couverts
+    const p = aujourdhuiParis().split('/');
+    const fin = { an: +p[2], mois: +p[1] - 1 };
+    let nbMois;
+    if (jours == null) {
+      const premier = toutes.reduce((a, x) => (!a || x.an * 12 + x.mois < a.an * 12 + a.mois) ? x : a, null);
+      nbMois = premier ? Math.min(13, fin.an * 12 + fin.mois - (premier.an * 12 + premier.mois) + 1) : 1;
+    } else nbMois = jours === 90 ? 4 : 2;
+    const moisListe = [];
+    for (let j = nbMois - 1; j >= 0; j--) { const t = fin.an * 12 + fin.mois - j; moisListe.push({ an: Math.floor(t / 12), mois: t % 12 }); }
+    const dureeMois = jours == null && toutes.length ? Math.max(1, (fin.an * 12 + fin.mois) - Math.min(...toutes.map(x => x.an * 12 + x.mois)) + 1) : (jours || 30) / 30;
+
+    const premiereDate = jours == null ? null : null;
+    $('perf-sous-titre').textContent = jours == null ? `Toutes tes candidatures envoyées (${env})` : `Candidatures envoyées ces ${jours} derniers jours (${env})`;
+
+    const blocs = [];
+    blocs.push(el('div', { class: 'kpis' },
+      kpi('Candidatures', String(env), env ? `≈ ${Math.round(env / dureeMois)} par mois` : 'aucune'),
+      kpi('Taux de réponse', assez ? `${pc(rep, env)} %` : '—', assez ? `${rep} réponse${rep > 1 ? 's' : ''}` : 'échantillon trop faible'),
+      kpi('Taux d\'entretien', assez ? `${pc(ent, env)} %` : '—', assez ? `${ent} entretien${ent > 1 ? 's' : ''}` : 'échantillon trop faible'),
+      kpi('En attente', String(attente), 'sans nouvelle')));
+
+    if (env) {
+      blocs.push(el('section', { class: 'carte' }, el('h2', { text: 'Entonnoir' }),
+        barre('Envoyées', String(env), 100),
+        barre(assez ? `Réponses (${pc(rep, env)} %)` : 'Réponses', String(rep), pc(rep, env)),
+        barre(assez ? `Entretiens (${pc(ent, env)} %)` : 'Entretiens', String(ent), pc(ent, env))));
+
+      const hi = sel.filter(x => x.note != null && x.note >= SEUIL_NOTE), lo = sel.filter(x => x.note != null && x.note < SEUIL_NOTE);
+      const eh = hi.filter(x => ETATS_ENTRETIEN.includes(x.etat)).length, el2 = lo.filter(x => ETATS_ENTRETIEN.includes(x.etat)).length;
+      const ligneCiblage = (lib, nbEnt, total) => total >= ECHANTILLON_MIN
+        ? barre(lib, `${pc(nbEnt, total)} %`, pc(nbEnt, total) * 3)
+        : barre(lib, `${nbEnt}/${total}`, 0);
+      const conclusion = hi.length >= ECHANTILLON_MIN && lo.length >= ECHANTILLON_MIN
+        ? `Note ≥ ${SEUIL_NOTE} : ${eh} entretien${eh > 1 ? 's' : ''} sur ${hi.length} ; note < ${SEUIL_NOTE} : ${el2} sur ${lo.length}.`
+        : `Moins de ${ECHANTILLON_MIN} candidatures dans un des deux groupes : taux non calculés (entretiens / candidatures affichés).`;
+      blocs.push(el('section', { class: 'carte' }, el('h2', { text: 'Ciblage : entretiens selon la note IA' }),
+        ligneCiblage(`Note ≥ ${SEUIL_NOTE}`, eh, hi.length),
+        ligneCiblage(`Note < ${SEUIL_NOTE}`, el2, lo.length),
+        el('div', { class: 'note', text: conclusion })));
+
+      const comptes = ISSUES.map(([lib, etats]) => [lib, sel.filter(x => etats.includes(x.etat)).length]).filter(([, v]) => v > 0);
+      const maxIssue = Math.max(1, ...comptes.map(([, v]) => v));
+      blocs.push(el('section', { class: 'carte' }, el('h2', { text: 'Issues des candidatures' }),
+        ...comptes.map(([lib, v]) => barre(lib, String(v), v / maxIssue * 100, '150px'))));
+    }
+
+    // Rythme : candidatures et entretiens par mois
+    const parMois = moisListe.map(mm => {
+      const du = toutes.filter(x => x.an === mm.an && x.mois === mm.mois);
+      return { ...mm, n: du.length, e: du.filter(x => ETATS_ENTRETIEN.includes(x.etat)).length };
+    });
+    const maxMois = Math.max(1, ...parMois.map(x => x.n));
+    const colonnes = `repeat(${parMois.length}, minmax(0, 1fr))`;
+    const graphe = el('div', { class: 'rythme', role: 'img', 'aria-label': parMois.map(x => `${MOIS_COURTS[x.mois]} ${x.an} : ${x.n} candidature${x.n > 1 ? 's' : ''}, ${x.e} entretien${x.e > 1 ? 's' : ''}`).join(' ; ') },
+      ...parMois.map(x => el('div', { class: 'col' },
+        x.e ? el('span', { class: 'pastille-ent', title: 'Entretiens obtenus', text: String(x.e) }) : null,
+        x.n ? el('span', { text: String(x.n) }) : null,
+        el('div', { class: 'baton', style: `height: ${Math.round(x.n / maxMois * 100)}px` }))));
+    graphe.style.gridTemplateColumns = colonnes;
+    const libelles = el('div', { class: 'rythme-mois', 'aria-hidden': 'true' }, ...parMois.map(x => el('span', { text: MOIS_COURTS[x.mois] })));
+    libelles.style.gridTemplateColumns = colonnes;
+    blocs.push(el('section', { class: 'carte' }, el('h2', { text: 'Rythme : candidatures par mois' }), graphe, libelles,
+      el('div', { class: 'legende' }, el('span', { class: 'pastille-ent', text: 'n' }), document.createTextNode('entretiens obtenus sur les candidatures du mois'))));
+
+    zone.replaceChildren(...blocs);
+  }
+
+  function montrer(vue) {
+    for (const v of ['resume', 'encours', 'perf']) $('vue-' + v).hidden = vue !== v;
+    if (vue === 'perf') rendrePerf();
+    for (const b of document.querySelectorAll('.onglet')) {
+      const actif = b.dataset.vue === vue;
+      b.classList.toggle('actif', actif);
+      if (actif) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+    }
+    window.scrollTo(0, 0);
+  }
+
+  function boutonCV() {
+    return el('div', { class: 'ligne-cv' }, boutonDesactive('btn-cv', 'Générer le CV'));
+  }
+
+  function remplir(id, fiches, vide) {
+    $(id).replaceChildren(...(fiches.length ? fiches : [el('div', { class: 'vide', text: vide })]));
+  }
+
+  // Colonnes : 0 section | 1 date | 2 titre | 3 url | 4 entreprise | 5 lieu | 6 sources | 7 salaire | 8 commentaire_ia | 9 objet | 10 expediteur | 11 etat_excel | 12 lien_email
+  function ficheReponse(l) {
+    return el('article', { class: 'fiche reponse' },
+      el('div', { class: 'intitule', text: [l[2], l[4]].filter(Boolean).join(' – ') || l[9] }),
+      el('div', { class: 'ligne', text: `Objet : « ${l[9]} »` }),
+      el('div', { class: 'meta' }, el('span', { text: `Reçu le ${l[1]}` }), el('span', { text: l[10] }), l[11] ? el('span', { class: 'puce', text: `Suivi : ${l[11]}` }) : null),
+      l[8] ? el('div', { class: 'commentaire', text: l[8] }) : null,
+      l[12] ? el('div', { class: 'ligne' }, boutonDesactive('btn-lien', 'Ouvrir l\'email')) : null);
+  }
+  function ficheVerif(l) {
+    const estEmail = !!l[9];
+    return el('article', { class: 'fiche verif' },
+      el('div', { class: 'intitule' }, estEmail ? document.createTextNode(`« ${l[9]} »`) : lien(l[2], l[3])),
+      estEmail
+        ? el('div', { class: 'meta' }, el('span', { text: `Reçu le ${l[1]}` }), el('span', { text: l[10] }))
+        : el('div', { class: 'meta' }, el('span', { text: [l[4], l[5]].filter(Boolean).join(' · ') }), el('span', { text: l[6] }), el('span', { text: l[7] })),
+      l[8] ? el('div', { class: 'commentaire', text: l[8] }) : null,
+      estEmail && l[12] ? el('div', { class: 'ligne' }, boutonDesactive('btn-lien', 'Ouvrir l\'email')) : null,
+      !estEmail && l[2] ? boutonCV() : null);
+  }
+  function ficheOffre(l) {
+    const rien = /^aucun point de vigilance/i.test(l[8] || '');
+    return el('article', { class: 'fiche' },
+      el('div', { class: 'intitule' }, lien(l[2], l[3])),
+      el('div', { class: 'ligne', text: [l[4], l[5]].filter(Boolean).join(' · ') }),
+      el('div', { class: 'meta' },
+        el('span', { text: l[1] }),
+        ...String(l[6] || '').split(',').map(s => s.trim()).filter(Boolean).map(s => el('span', { class: 'puce', text: s })),
+        el('span', { text: l[7] || 'Non communiqué' })),
+      l[8] ? el('div', { class: 'commentaire' + (rien ? ' rien' : ''), text: l[8] }) : null,
+      boutonCV());
+  }
+
+  // Ligne « fermee » : 0 section | 1 date avis | 2 titre suivi | 3 url | 4 entreprise | 5 lieu | 6 source | 7 date candidature
+  //   | 8 intitulé de l'avis | 9 objet | 10 expéditeur | 11 état | 12 lien email | 13 ID offre
+  function ficheFermee(l) {
+    return el('article', { class: 'fiche' },
+      el('div', { class: 'tete' },
+        el('div', { class: 'intitule' }, lien(l[2] || l[8], l[3])),
+        el('span', { class: 'puce fermee', text: `Fermée le ${String(l[1] || '').slice(0, 5)}` })),
+      el('div', { class: 'ligne', text: [l[4], l[5]].filter(Boolean).join(' · ') }),
+      el('div', { class: 'meta' },
+        l[11] ? el('span', { text: libelle(l[11]) }) : null,
+        l[7] ? el('span', { text: `candidature du ${l[7]}` }) : null),
+      l[8] ? el('div', { class: 'meta' }, el('span', { text: `Avis ${l[6] || ''} : « ${l[8]} »` })) : null,
+      el('div', { class: 'actions' },
+        l[12] ? boutonDesactive('btn-lien', 'Voir l\'email') : null,
+        l[13] ? el('span', { class: 'id', text: l[13] }) : null));
+  }
+
+  function ficheDeja(l) {
+    return el('article', { class: 'fiche deja' },
+      el('div', { class: 'intitule' }, lien(l[2], l[3])),
+      el('div', { class: 'ligne', text: [l[4], l[5]].filter(Boolean).join(' · ') }),
+      el('div', { class: 'meta' },
+        ...String(l[6] || '').split(',').map(x => x.trim()).filter(Boolean).map(x => el('span', { class: 'puce', text: x })),
+        el('span', { text: l[7] || 'Non communiqué' }),
+        el('span', { text: l[8] })),
+      boutonCV());
+  }
+
+  function bandeauErreur() {
+    const b = el('div', { class: 'bandeau alerte', text: 'La lecture des données n\'a pas abouti.' });
+    const bt = el('button', { type: 'button', text: 'Réessayer' });
+    bt.addEventListener('click', actualiser);
+    b.append(el('div', {}, bt));
+    return b;
+  }
+
+  // ---------- Lecture des données ----------
+  function surveiller() {
+    desabonnements.forEach(u => { try { u(); } catch (e) {} });
+    desabonnements = Object.entries(PLAGES).map(([cle, plage]) =>
+      source.watchTool(SERVEUR, OUTIL, { spreadsheetId: ID_SHEET, range: plage }, ev => {
+        if (ev.type === 'data') {
+          const v = lireValeurs(ev.result);
+          if (v) { etat[cle] = v; etat.erreurs[cle] = null; }
+          etat.storedAt[cle] = ev.result.cache ? ev.result.cache.storedAt : Date.now();
+        } else {
+          etat.erreurs[cle] = ev.error;
+        }
+        rendre();
+      }, { cache: { staleTime: 10 * 60 * 1000, gcTime: 7 * 24 * 3600 * 1000 } }));
+  }
+
+  function surveillerSuivi() {
+    desabSuivi.forEach(u => { try { u(); } catch (e) {} });
+    desabSuivi = Object.entries(PLAGES_SUIVI).map(([cle, plage]) =>
+      source.watchTool(SERVEUR, OUTIL, { spreadsheetId: ID_SUIVI, range: plage }, ev => {
+        if (ev.type === 'data') {
+          const v = lireValeurs(ev.result);
+          if (v) { suivi[cle] = v; suivi.erreur = null; }
+          suivi.storedAt = ev.result.cache ? ev.result.cache.storedAt : Date.now();
+        } else {
+          suivi.erreur = ev.error;
+        }
+        rendreEnCours();
+        if (!$('vue-perf').hidden) rendrePerf();
+      }, { cache: { staleTime: 10 * 60 * 1000, gcTime: 7 * 24 * 3600 * 1000 } }));
+  }
+
+  async function actualiser() {
+    if (!source) return;
+    try { await source.invalidate(SERVEUR, OUTIL); } catch (e) {}
+    surveiller();
+    surveillerSuivi();
+  }
+
+  $('btn-actualiser').addEventListener('click', actualiser);
+  $('btn-actualiser-encours').addEventListener('click', actualiser);
+  for (const b of document.querySelectorAll('.onglet')) b.addEventListener('click', () => montrer(b.dataset.vue));
+  for (const b of document.querySelectorAll('.periodes button')) b.addEventListener('click', () => { periodePerf = b.dataset.periode; rendrePerf(); });
+  const feuille = $('feuille-etat');
+  $('feuille-annuler').addEventListener('click', () => { if (!ecritureEnCours) feuille.close(); });
+  feuille.addEventListener('cancel', ev => { if (ecritureEnCours) ev.preventDefault(); });
+  feuille.addEventListener('click', ev => {
+    if (ev.target === feuille && ev.clientY < feuille.getBoundingClientRect().top && !ecritureEnCours) feuille.close();
+  });
+
+  // ---------- Essai : appel, SMS et email natifs ----------
+  // Liens ouverts par le téléphone lui-même (tel:, sms:, mailto:) : aucun prestataire, aucun envoi par la page, rien n'est enregistré.
+  (function essaiContact() {
+    const CANAUX = {
+      appel: { nom: 'Appel', question: 'L\'appel a démarré ?' },
+      sms: { nom: 'SMS', question: 'Ton SMS est parti ?' },
+      email: { nom: 'Email', question: 'Ton email est parti ?' },
+    };
+    const DELAI_SANS_OUVERTURE = 5000; // ms : au-delà, la question s'affiche même si la page n'a pas été quittée
+    const resultats = {};
+    let canal = null, sorti = false, minuteur = null;
+
+    const heure = () => new Date().toLocaleTimeString('fr-FR', { timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit' });
+    // Numéro français à 10 chiffres, ou international (+ ou 00) ; les numéros courts (15, 112…) sont refusés
+    function numero() {
+      const n = $('essai-tel').value.replace(/[\s.\-()]/g, '').replace(/^00/, '+');
+      return /^0[1-9]\d{8}$/.test(n) || /^\+[1-9]\d{7,14}$/.test(n) ? n : '';
+    }
+    function adresse() {
+      const a = $('essai-mail').value.trim();
+      return /^[^\s@?&]+@[^\s@?&]+\.[^\s@?&]+$/.test(a) ? a : '';
+    }
+    // Accents, saut de ligne et signes spéciaux : vérifient que le message arrive intact
+    const message = () => `Message d'essai du ${aujourdhuiParis()} à ${heure()}.\r\nÀ vérifier : é è ç œ « & + % ? # »`;
+
+    function adresseLien(c) {
+      const n = numero(), a = adresse();
+      if (c === 'appel') return n ? `tel:${n}` : '';
+      if (c === 'sms') return n ? `sms:${n}${/iPhone|iPad|iPod/.test(navigator.userAgent) ? '&' : '?'}body=${encodeURIComponent(message().replace(/\r\n/g, '\n'))}` : '';
+      return a ? `mailto:${a.split('@').map(encodeURIComponent).join('@')}?subject=${encodeURIComponent('Essai – email déjà rempli')}&body=${encodeURIComponent(message())}` : '';
+    }
+    function majLiens() {
+      for (const c of Object.keys(CANAUX)) {
+        const lienCanal = $('essai-' + c), url = adresseLien(c);
+        if (url) { lienCanal.href = url; lienCanal.removeAttribute('aria-disabled'); }
+        else { lienCanal.removeAttribute('href'); lienCanal.setAttribute('aria-disabled', 'true'); }
+      }
+    }
+    function demander() {
+      clearTimeout(minuteur);
+      if (!canal) return;
+      $('essai-question').textContent = CANAUX[canal].question;
+      $('essai-q').hidden = false;
+      $('essai-q').scrollIntoView({ block: 'center' });
+    }
+    function repondre(oui) {
+      if (!canal) return;
+      resultats[canal] = `${CANAUX[canal].nom} : ${oui ? 'réussi' : 'échec'} à ${heure()}, ${sorti ? 'page quittée puis retrouvée' : 'page jamais quittée'}`;
+      $('essai-res').replaceChildren(...Object.keys(CANAUX).filter(c => resultats[c]).map(c => el('div', { text: resultats[c] })));
+      $('essai-q').hidden = true;
+      canal = null;
+    }
+    for (const c of Object.keys(CANAUX)) {
+      $('essai-' + c).addEventListener('click', ev => {
+        majLiens(); // message et heure à jour au moment du toucher
+        if (!adresseLien(c)) {
+          ev.preventDefault();
+          montrerToast(c === 'email' ? 'Saisis d\'abord un email valide' : 'Saisis d\'abord un numéro valide (10 chiffres)');
+          return;
+        }
+        canal = c; sorti = false;
+        $('essai-q').hidden = true;
+        clearTimeout(minuteur);
+        minuteur = setTimeout(() => { if (!document.hidden) demander(); }, DELAI_SANS_OUVERTURE);
+      });
+    }
+    document.addEventListener('visibilitychange', () => {
+      if (!canal) return;
+      if (document.hidden) { sorti = true; clearTimeout(minuteur); } else if (sorti) demander();
+    });
+    $('essai-tel').addEventListener('input', majLiens);
+    $('essai-mail').addEventListener('input', majLiens);
+    $('essai-oui').addEventListener('click', () => repondre(true));
+    $('essai-non').addEventListener('click', () => repondre(false));
+    majLiens();
+  })();
+
+  source = creerSourceDemo();
+  surveiller();
+  surveillerSuivi();
+})();
+</script>
+</body>
+</html>
